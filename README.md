@@ -26,3 +26,5 @@
 - https://frankfurter.dev/
 - https://open-meteo.com/ (weather data attribution)
 - https://api.coinbase.com/v2/exchange-rates?currency=USD
+
+Travel Wallet V3 - Ready to deploy
