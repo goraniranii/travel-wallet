@@ -55,17 +55,31 @@ input,select{border-radius:10px;min-height:43px;background:#F8F7FA;padding:9px 1
 .prompt-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .prompt-meta .field{margin:0;min-width:0}.prompt-meta label{font-size:11px;margin-bottom:4px}.prompt-meta input{width:100%;min-width:0;font-size:16px;box-sizing:border-box}.prompt-meta p{grid-column:1/-1;line-height:1.5;margin:0}
 @media(max-width:390px){.prompt-meta{grid-template-columns:1fr}}
+/* V2 · data protection, same mobile visual system */
+.protect-card{margin:12px 0;padding:15px;border:1px solid #DFDAEE;border-radius:15px;background:#F7F5FC}
+.protect-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.protect-heading h3{font-size:14px;margin:0}
+.protect-tag{font-size:11px;font-weight:750;color:#51458D;background:#EAE6F7;border-radius:20px;padding:5px 8px;text-align:center}
+.protect-tag.warn{color:#A63C49;background:#F9E7E9}
+.protect-count{display:flex;align-items:baseline;gap:9px;margin:0 0 10px;color:#51458D}.protect-count b{font-size:29px;letter-spacing:-.7px}.protect-count span{font-size:12px;color:var(--muted)}
+.protect-rows{margin:0;display:grid;gap:7px}.protect-rows>div{display:flex;justify-content:space-between;gap:9px;font-size:12px;line-height:1.5}.protect-rows dt{color:var(--muted);flex-shrink:0}.protect-rows dd{text-align:right;margin:0;font-weight:650;overflow-wrap:anywhere}
+.protect-note{font-size:11px;line-height:1.55;margin:10px 0 0;color:var(--muted)}.protect-card .secondary{margin-top:10px;width:100%;font-size:12px}
+.backup-reminder{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FDF5E6;border:1px solid #EAD9B8;padding:9px 12px;border-radius:11px;margin:0 0 10px;font-size:12px;color:#765722}.backup-reminder button{white-space:nowrap;background:white;border-radius:8px;padding:6px 10px;color:#65589C;font-weight:700;font-size:12px}
+.backup-reminder[hidden]{display:none}.recovery-list{display:grid;gap:10px;margin-top:14px}.recovery-point{background:#F6F4FA;border:1px solid #E8E4F1;border-radius:12px;padding:12px}.recovery-point strong{font-size:13px}.recovery-point p{font-size:12px;margin:4px 0;color:var(--muted)}.recovery-point .split{margin-top:8px}.recovery-point .split button{font-size:12px}
 </style></head><body><main>
 <header><div><div class="brand"><span class="brand-icon">▰</span> TRAVEL WALLET</div><h1>나의 여행 가계부</h1></div><div id="status" class="status" role="status">● 저장 확인 중</div></header>
 <div id="storageNotice" class="notice" hidden>이 환경에서는 자동 저장이 제한될 수 있어요. 기록을 잃지 않도록 백업 파일을 꼭 저장해 주세요.</div>
+<div id="backupReminder" class="backup-reminder" role="status" hidden><span id="backupReminderText">오늘 기록을 원본 JSON으로 백업해 주세요.</span><button type="button" id="backupReminderBtn">백업하기</button></div>
 <nav class="report-nav" aria-label="화면 선택"><button id="walletNav" type="button" aria-pressed="true">지출 기록</button><button id="reportNav" type="button" aria-pressed="false">여행 결산</button></nav><div id="walletView"><section class="utility weather-utility" aria-label="여행지 날씨"><details id="weatherDetails"><summary><span class="weather-mini"><span class="weather-mini-icon" id="weatherMiniIcon">☁️</span><span class="weather-mini-text"><strong id="weatherMiniCity">여행지 날씨</strong><small id="weatherMiniDesc">도시 설정</small></span><strong id="weatherMiniTemp"></strong></span></summary><div class="weather-expanded"><div class="weather-current" id="weatherCurrent"><div class="sub">도시를 검색하거나 현재 위치를 선택해 주세요.</div></div><div id="weatherForecast" class="forecast" hidden></div><div class="utility-actions"><input id="weatherQuery" type="search" placeholder="예: 오사카, Tokyo" aria-label="여행지 도시"><button id="weatherSearch" class="secondary" type="button">검색</button><button id="weatherGPS" class="secondary" type="button" aria-label="현재 위치로 날씨 확인">⌖ 내 위치</button></div><select id="weatherChoices" aria-label="검색된 도시 선택" hidden style="width:100%;margin-top:8px"></select><div class="utility-actions"><button id="weatherRefresh" class="secondary" type="button">↻ 날씨 새로고침</button><button id="weatherClear" class="secondary" type="button">위치 지우기</button></div><p id="weatherStatus" class="sub" style="margin-top:8px" role="status">인터넷 연결 시 조회 · 위치 권한은 내 위치 버튼을 누를 때만 요청</p><a class="tiny-link" href="https://open-meteo.com/" target="_blank" rel="noopener">날씨: Open-Meteo</a></div></details></section><div class="tabs" role="tablist" aria-label="가계부 선택"><button id="personalTab" role="tab" aria-selected="true" type="button">개인 돈</button><button id="sharedTab" role="tab" aria-selected="false" type="button">공금</button></div>
 <section class="hero" aria-label="예산 현황"><div class="hero-top"><span class="hero-label" id="balanceLabel">개인 돈 남은 금액</span><select id="currency" class="currency" aria-label="통화 선택"></select></div><div class="balance" id="balance">₩0</div><div id="fxHero" class="fx-hero" hidden></div><div class="progress" id="progress"><span id="progressFill"></span></div><div class="hero-caption" id="progressLabel">예산을 설정해 보세요.</div><div class="stats"><div><small>총 예산 (추가 입금 포함)</small><strong id="totalBudget">₩0</strong><button class="budget-btn" id="budgetBtn" type="button">초기 예산 설정</button></div><div><small>총 지출</small><strong id="totalSpent">₩0</strong><small id="incomeHint" style="margin-top:5px"></small></div></div></section>
 <section class="panel" id="entryPanel"><div class="section-head"><h2 id="entryTitle">새로운 기록</h2><span class="sub" id="entryAccount">개인 돈</span></div><div class="types" aria-label="기록 종류"><button type="button" id="expenseType" aria-pressed="true">− 지출</button><button type="button" id="incomeType" aria-pressed="false">＋ 추가 입금</button></div><form id="entryForm"><div class="field"><label for="amount">금액 <span id="amountCurrency">(KRW)</span></label><input id="amount" type="number" inputmode="decimal" min="0.01" step="any" placeholder="0" required><div id="fxEntry" class="fx-entry" hidden></div></div><div class="fields"><div class="field"><label for="category">항목</label><select id="category"></select></div><div class="field"><label for="date">날짜</label><input id="date" type="date" required></div></div><div class="field"><label for="memo">메모 (선택)</label><input id="memo" type="text" maxlength="160" placeholder="예: 공항에서 커피" autocomplete="off"></div><div class="entry-actions"><button type="submit" class="primary" id="submitBtn">＋ 기록 추가하기</button></div></form></section><section class="utility fx-utility"><details id="fxDetails"><summary><span class="fx-mini"><span>환율 참고</span><span id="fxRates" class="fx-rates">조회 중…</span></span></summary><div class="utility-actions"><button class="secondary" type="button" id="fxRefresh">↻ 갱신</button></div><p id="fxStatus" class="sub" role="status"></p><p class="sub" style="margin-top:5px">원화 환산액은 참고값이며 카드·환전 수수료는 포함하지 않아요.</p><p id="legacyNotice" class="legacy-note" hidden>이전 버전의 다른 통화 기록은 여행 결산과 백업/CSV에서 확인할 수 있어요.</p></details></section>
 <section class="panel"><div class="section-head"><h2>사용 기록</h2><span class="sub" id="recordCount">0건</span></div><div class="filters"><select id="filterType" aria-label="기록 유형 필터"><option value="all">전체 내역</option><option value="expense">지출만</option><option value="income">입금만</option></select><select id="filterCat" aria-label="항목 필터"><option value="all">모든 항목</option></select></div><div id="records"></div></section>
 <section class="panel"><details id="summary"><summary>항목별 지출 통계</summary><div id="bars"></div></details></section>
-<section class="panel"><details id="backupDetails"><summary>데이터 저장 및 백업</summary><p class="sub">개인 돈과 공금, 모든 통화의 예산 및 기록을 한 번에 백업할 수 있어요.</p><div class="backup-actions"><button type="button" class="secondary" id="exportBtn">백업 저장 (JSON)</button><button type="button" class="secondary" id="importBtn">백업 불러오기</button><button type="button" class="secondary wide" id="csvBtn">엑셀용 전체 내역 (CSV)</button><button type="button" class="secondary wide" id="promptBtn">1Page 가계부 생성 프롬프트</button></div><input type="file" id="importFile" accept=".json,application/json" hidden><details class="backup-help"><summary>저장 및 백업 안내</summary><ul class="backup-list"><li><strong>자동 저장</strong><span>현재 브라우저의 기기 저장소에 기록돼요.</span></li><li><strong>같은 환경 사용</strong><span>같은 브라우저와 주소에서 다시 열어 주세요.</span></li><li><strong>데이터 삭제 주의</strong><span>브라우저 데이터 삭제, 시크릿 모드, 기기·파일 위치 변경 시 기록이 사라지거나 보이지 않을 수 있어요.</span></li><li><strong>매일 백업</strong><span>JSON 파일을 별도로 저장해 주세요. 백업 복원은 현재 기록을 교체해요.</span></li><li><strong>개인정보 보호</strong><span>개인 돈·공금이 모두 포함된 백업은 공개 GitHub에 올리지 마세요. 외부 AI에 첨부할 때도 민감한 정보와 데이터 처리 설정을 확인해 주세요.</span></li></ul></details><p class="footer-note" id="lastSaved"></p></details></section></div><section id="reportView" hidden><div class="report-head"><h2>나의 여행 결산</h2><p id="reportScopeLabel">개인 돈 결산</p></div><div class="tabs report-tabs" role="tablist" aria-label="결산 구분"><button id="reportPersonal" role="tab" aria-selected="true" type="button">개인 돈</button><button id="reportShared" role="tab" aria-selected="false" type="button">공금</button></div><details class="report-options"><summary>백업 분석 및 내보내기</summary><div class="report-tools"><button class="secondary" id="reportImport" type="button">백업으로 결산 보기</button><button class="secondary" id="reportLive" type="button">현재 기록으로 보기</button><button class="secondary" id="reportHtml" type="button">결산 보고서 저장 (HTML)</button><button class="secondary" id="reportCsv" type="button">결산 통계 저장 (CSV)</button></div><input id="reportFile" type="file" accept=".json,application/json" hidden><p class="report-export">백업으로 결산을 열어도 기존 가계부는 변경되지 않아요. 원래 통화별 결산을 유지하며, 지원 통화는 최신 참고 환율로 원화 합계도 표시합니다. 과거 결제 시점 환율과 다를 수 있어요. 선택한 구분만 내보냅니다.</p></details><p id="reportSource" class="report-source"></p><div id="reportContent"></div></section>
+<section class="panel"><details id="backupDetails"><summary>데이터 저장 및 백업</summary><p class="sub">개인 돈과 공금, 모든 통화의 예산 및 기록을 한 번에 백업할 수 있어요.</p>
+<div class="protect-card" aria-label="데이터 보호 상태"><div class="protect-heading"><h3>데이터 보호 상태</h3><span class="protect-tag" id="protectTag">확인 중</span></div><div class="protect-count"><b id="protectCount">—</b><span>전체 계정 · 모든 통화 기록</span></div>
+<dl class="protect-rows"><div><dt>자동 저장</dt><dd id="protectSaved">확인 중</dd></div><div><dt>주 저장소 (IndexedDB)</dt><dd id="protectPrimary">확인 중</dd></div><div><dt>보조 저장소</dt><dd id="protectMirror">확인 중</dd></div><div><dt>저장 공간 보호</dt><dd id="protectPersist">확인 중</dd></div><div><dt>마지막 JSON 저장 요청</dt><dd id="protectBackup">없음</dd></div><div><dt>자동 복구 지점</dt><dd id="protectPoints">—</dd></div></dl><p class="protect-note" id="protectNote">기기 내 두 저장소 모두 브라우저 정책의 영향을 받아요. 외부 파일도 함께 백업해 주세요.</p><button type="button" class="secondary" id="persistBtn">저장 공간 보호 요청</button><button type="button" class="secondary" id="reviewAck" hidden>복구 내역 확인 완료</button></div><div class="backup-actions"><button type="button" class="secondary" id="exportBtn">백업 저장 (JSON)</button><button type="button" class="secondary" id="importBtn">백업 불러오기</button><button type="button" class="secondary wide" id="recoveryBtn">자동 복구 내역</button><button type="button" class="secondary wide" id="csvBtn">엑셀용 전체 내역 (CSV)</button><button type="button" class="secondary wide" id="promptBtn">1Page 가계부 생성 프롬프트</button></div><input type="file" id="importFile" accept=".json,application/json" hidden><details class="backup-help"><summary>저장 및 백업 안내</summary><ul class="backup-list"><li><strong>자동 저장</strong><span>IndexedDB를 주 저장소로 사용하고 LocalStorage에 보조 사본을 보관해요. 다른 탭과의 변경 충돌을 확인하고 변경 전 복구 지점을 최대 30개 남겨요.</span></li><li><strong>같은 환경 사용</strong><span>같은 브라우저와 주소, 홈 화면 앱을 사용해 주세요. 다른 브라우저나 앱 환경에는 자동 공유되지 않아요. 이전 버전 탭은 닫아 주세요.</span></li><li><strong>데이터 삭제 주의</strong><span>브라우저 데이터 삭제, 시크릿 모드, 기기·파일 위치 변경 시 기록이 사라지거나 보이지 않을 수 있어요.</span></li><li><strong>매일 백업</strong><span>매일 원본 JSON 파일을 기기 파일 또는 개인 클라우드에 저장해 주세요. 복구 지점과 백업 복원은 현재 기록 전체를 교체하며, 교체 전 상태도 복구 지점으로 남겨요. 파일 저장 요청 표시 후 실제 파일을 확인해 주세요.</span></li><li><strong>개인정보 보호</strong><span>개인 돈·공금이 모두 포함된 백업은 공개 GitHub에 올리지 마세요. 외부 AI에 첨부할 때도 민감한 정보와 데이터 처리 설정을 확인해 주세요.</span></li></ul></details><p class="footer-note" id="lastSaved"></p></details></section></div><section id="reportView" hidden><div class="report-head"><h2>나의 여행 결산</h2><p id="reportScopeLabel">개인 돈 결산</p></div><div class="tabs report-tabs" role="tablist" aria-label="결산 구분"><button id="reportPersonal" role="tab" aria-selected="true" type="button">개인 돈</button><button id="reportShared" role="tab" aria-selected="false" type="button">공금</button></div><details class="report-options"><summary>백업 분석 및 내보내기</summary><div class="report-tools"><button class="secondary" id="reportImport" type="button">백업으로 결산 보기</button><button class="secondary" id="reportLive" type="button">현재 기록으로 보기</button><button class="secondary" id="reportHtml" type="button">결산 보고서 저장 (HTML)</button><button class="secondary" id="reportCsv" type="button">결산 통계 저장 (CSV)</button></div><input id="reportFile" type="file" accept=".json,application/json" hidden><p class="report-export">백업으로 결산을 열어도 기존 가계부는 변경되지 않아요. 원래 통화별 결산을 유지하며, 지원 통화는 최신 참고 환율로 원화 합계도 표시합니다. 과거 결제 시점 환율과 다를 수 있어요. 선택한 구분만 내보냅니다.</p></details><p id="reportSource" class="report-source"></p><div id="reportContent"></div></section>
 </main>
-<div class="modal" id="budgetModal" role="dialog" aria-modal="true" aria-labelledby="budgetTitle" hidden><div class="dialog"><h2 id="budgetTitle">초기 예산 설정</h2><p id="budgetDesc"></p><form id="budgetForm"><label for="budgetInput">초기 예산</label><input type="number" id="budgetInput" inputmode="decimal" min="0" step="any" required><div class="split"><button type="button" class="secondary" id="closeBudget">취소</button><button type="submit" class="primary">저장</button></div></form></div></div><dialog id="recordDialog" aria-labelledby="editTitle" class="record-dialog"><div class="dialog-heading"><div><h2 id="editTitle">기록 수정</h2><p id="editContext" class="sub"></p></div><button class="close-icon" id="editClose" type="button" aria-label="닫기">×</button></div><form id="editForm"><div class="field"><label for="editType">기록 종류</label><select id="editType"><option value="expense">지출</option><option value="income">추가 입금</option></select></div><div class="field"><label for="editAmount">금액</label><input id="editAmount" type="number" inputmode="decimal" min="0.01" step="any" required></div><div class="fields"><div class="field"><label for="editCategory">항목</label><select id="editCategory"></select></div><div class="field"><label for="editDate">날짜</label><input id="editDate" type="date" required></div></div><div class="field"><label for="editMemo">메모 (선택)</label><input id="editMemo" type="text" maxlength="160" autocomplete="off"></div><p id="editError" class="dialog-error" role="alert" hidden></p><div class="split"><button class="secondary" id="editCancel" type="button">취소</button><button class="primary" type="submit">수정 저장</button></div></form></dialog><dialog id="deleteDialog" class="record-dialog" aria-labelledby="deleteTitle"><div class="dialog-heading"><h2 id="deleteTitle">해당 기록을 삭제하시겠습니까?</h2></div><p class="sub">삭제된 내용은 앱에서 복구할 수 없습니다.</p><div class="delete-preview" id="deletePreview"></div><div class="split"><button class="secondary" id="deleteCancel" type="button" autofocus>취소</button><button class="danger-solid" id="deleteConfirm" type="button">삭제하기</button></div></dialog><div class="toast" id="toast" role="status" hidden></div>
+<div class="modal" id="budgetModal" role="dialog" aria-modal="true" aria-labelledby="budgetTitle" hidden><div class="dialog"><h2 id="budgetTitle">초기 예산 설정</h2><p id="budgetDesc"></p><form id="budgetForm"><label for="budgetInput">초기 예산</label><input type="number" id="budgetInput" inputmode="decimal" min="0" step="any" required><div class="split"><button type="button" class="secondary" id="closeBudget">취소</button><button type="submit" class="primary">저장</button></div></form></div></div><dialog id="recordDialog" aria-labelledby="editTitle" class="record-dialog"><div class="dialog-heading"><div><h2 id="editTitle">기록 수정</h2><p id="editContext" class="sub"></p></div><button class="close-icon" id="editClose" type="button" aria-label="닫기">×</button></div><form id="editForm"><div class="field"><label for="editType">기록 종류</label><select id="editType"><option value="expense">지출</option><option value="income">추가 입금</option></select></div><div class="field"><label for="editAmount">금액</label><input id="editAmount" type="number" inputmode="decimal" min="0.01" step="any" required></div><div class="fields"><div class="field"><label for="editCategory">항목</label><select id="editCategory"></select></div><div class="field"><label for="editDate">날짜</label><input id="editDate" type="date" required></div></div><div class="field"><label for="editMemo">메모 (선택)</label><input id="editMemo" type="text" maxlength="160" autocomplete="off"></div><p id="editError" class="dialog-error" role="alert" hidden></p><div class="split"><button class="secondary" id="editCancel" type="button">취소</button><button class="primary" type="submit">수정 저장</button></div></form></dialog><dialog id="deleteDialog" class="record-dialog" aria-labelledby="deleteTitle"><div class="dialog-heading"><h2 id="deleteTitle">해당 기록을 삭제하시겠습니까?</h2></div><p class="sub">삭제하면 사용 기록에서 제거돼요. 자동 복구 지점이 남아 있는 경우 전체 가계부를 이전 상태로 복원할 수 있어요.</p><div class="delete-preview" id="deletePreview"></div><div class="split"><button class="secondary" id="deleteCancel" type="button" autofocus>취소</button><button class="danger-solid" id="deleteConfirm" type="button">삭제하기</button></div></dialog><div class="toast" id="toast" role="status" hidden></div>
+<dialog id="recoveryDialog" aria-labelledby="recoveryTitle" class="record-dialog"><div class="dialog-heading"><div><h2 id="recoveryTitle">자동 복구 내역</h2><p class="sub">변경 전 기록 전체를 보관한 복구 지점이에요.</p></div><button type="button" id="recoveryClose" class="close-icon" aria-label="닫기">×</button></div><p class="sub">복원하면 개인 돈·공금 및 모든 통화의 현재 기록과 예산이 교체돼요. 복원 전 먼저 원본 JSON을 백업하세요. 기기 내 복구 지점은 브라우저 데이터 삭제 시 함께 사라질 수 있어요.</p><div id="recoveryList" class="recovery-list"></div></dialog>
 <dialog id="promptDialog" aria-labelledby="promptTitle" class="record-dialog prompt-dialog">
 <div class="dialog-heading"><div><h2 id="promptTitle">1Page 가계부 생성 프롬프트</h2><p class="sub">하루하루 사용 기록과 공금 정산까지 한 장에 정리해 보세요.</p></div><button type="button" class="close-icon" id="promptClose" aria-label="닫기">×</button></div>
 <ol class="prompt-steps"><li><strong>JSON 저장</strong><span>백업 저장(JSON)을 이용하거나 아래 AI용 JSON을 저장해 주세요.</span></li><li><strong>프롬프트 복사</strong><span>복사 버튼을 누르거나 텍스트 파일을 저장하세요.</span></li><li><strong>사용하는 AI에 입력</strong><span>ChatGPT, Gemini 등 파일을 지원하는 AI에 JSON을 첨부하고 프롬프트를 붙여 넣으세요. 개인 돈과 공금 각각 한 페이지 파일을 요청해요.</span></li></ol>
@@ -111,6 +125,7 @@ input,select{border-radius:10px;min-height:43px;background:#F8F7FA;padding:9px 1
 <details class="prompt-example"><summary>1Page 가계부 예시 보기</summary><p class="sub">가상의 여행 기록을 배포 테마에 맞춰 제작한 예시예요. AI마다 결과 디자인과 파일 생성 지원 여부는 달라질 수 있어요.</p>
 <div class="prompt-preview-grid"><figure><figcaption>개인 돈 · 1Page</figcaption><a href="./travel-report-personal-example.pdf" target="_blank" rel="noopener" aria-label="개인 돈 예시 PDF 열기"><img src="./example-personal.png" loading="lazy" alt="개인 돈 예시: 예산과 잔액, 항목별 지출, 날짜별 모든 사용 내역이 표시된 가계부"></a><a class="example-link" href="./travel-report-personal-example.pdf" download>개인 돈 예시 PDF 저장</a></figure><figure><figcaption>공금 · 1Page</figcaption><a href="./travel-report-shared-example.pdf" target="_blank" rel="noopener" aria-label="공금 예시 PDF 열기"><img src="./example-shared.png" loading="lazy" alt="공금 예시: 실제 지출, 처음 모은 공금, 날짜별 모든 사용 내역 및 잔액 반환이 표시된 가계부"></a><a class="example-link" href="./travel-report-shared-example.pdf" download>공금 예시 PDF 저장</a></figure></div></details>
 </dialog>
+<script src="./storage.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), KEY='travel-wallet-v1', CURRENCIES={KRW:'한국 원',JPY:'일본 엔',USD:'미국 달러',EUR:'유로',TWD:'대만 달러',THB:'태국 바트',VND:'베트남 동',PHP:'필리핀 페소',HKD:'홍콩 달러',SGD:'싱가포르 달러',CNY:'중국 위안',IDR:'인도네시아 루피아',MYR:'말레이시아 링깃',AUD:'호주 달러',GBP:'영국 파운드',CAD:'캐나다 달러',NZD:'뉴질랜드 달러',CHF:'스위스 프랑',MOP:'마카오 파타카',INR:'인도 루피',MXN:'멕시코 페소',AED:'UAE 디르함',TRY:'튀르키예 리라'};
@@ -118,9 +133,105 @@ const ACTIVE_CURRENCIES=['KRW','JPY','USD'];
 const EXP=[['식비','🍜'],['카페·간식','☕'],['교통비','🚆'],['숙박비','🛏️'],['항공·수하물','✈️'],['관광·입장료','🎟️'],['쇼핑·기념품','🛍️'],['편의점·마트','🛒'],['마사지·체험','🌿'],['통신·유심','📱'],['수수료·팁','💳'],['의료·약품','💊'],['기타','📌']], INC=[['추가 입금','💰'],['공금 충전','🤝'],['환불','↩️'],['기타 입금','📌']];
 const labels={personal:'개인 돈',shared:'공금'};let state={version:1,active:'personal',currency:'KRW',budgets:{personal:{},shared:{}},entries:[],savedAt:null}, activeType='expense', editing=null, toastTimer, storageOK=true;
 function validState(x){if(!x||x.version!==1||!['personal','shared'].includes(x.active)||!Object.hasOwn(CURRENCIES,x.currency)||!x.budgets||!Array.isArray(x.entries))throw Error('invalid');const budgets={personal:{},shared:{}};for(const a of Object.keys(labels)){if(!x.budgets[a]||typeof x.budgets[a]!=='object')throw Error('invalid');for(const [c,n] of Object.entries(x.budgets[a])){if(!Object.hasOwn(CURRENCIES,c)||typeof n!=='number'||!Number.isFinite(n)||n<0||n>1e14)throw Error('invalid');budgets[a][c]=n;}}const ids=new Set();const entries=x.entries.map(e=>{if(!e||typeof e.id!=='string'||ids.has(e.id)||!Object.hasOwn(labels,e.account)||!Object.hasOwn(CURRENCIES,e.currency)||!['income','expense'].includes(e.type)||typeof e.amount!=='number'||!Number.isFinite(e.amount)||e.amount<=0||e.amount>1e14||typeof e.category!=='string'||!(e.type==='expense'?EXP:INC).some(c=>c[0]===e.category)||typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)||typeof e.memo!=='string'||e.memo.length>160)throw Error('invalid');ids.add(e.id);return {id:e.id,account:e.account,currency:e.currency,type:e.type,amount:e.amount,category:e.category,date:e.date,memo:e.memo,createdAt:typeof e.createdAt==='number'&&Number.isFinite(e.createdAt)?e.createdAt:0};});return {version:1,active:x.active,currency:ACTIVE_CURRENCIES.includes(x.currency)?x.currency:'KRW',budgets,entries,savedAt:typeof x.savedAt==='string'?x.savedAt:null};}
-function checkStorage(){try{localStorage.setItem(KEY+'-test','1');if(localStorage.getItem(KEY+'-test')!=='1')throw Error();localStorage.removeItem(KEY+'-test');const raw=localStorage.getItem(KEY);if(raw){try{state=validState(JSON.parse(raw));}catch(e){storageOK=false;$('storageNotice').textContent='기존 저장 데이터를 읽을 수 없어요. 원본을 덮어쓰지 않도록 자동 저장을 중지했어요. 백업을 불러오거나 현재 기록을 새 백업으로 보관해 주세요.';}}}catch(e){storageOK=false;}updateStatus();}
-function updateStatus(){ $('status').textContent=storageOK?'● 기기 자동 저장':'! 백업 필요';$('status').classList.toggle('warn',!storageOK);$('storageNotice').hidden=storageOK;$('lastSaved').textContent=state.savedAt?'마지막 자동 저장: '+new Date(state.savedAt).toLocaleString('ko-KR'):'';}
-function save(){if(!storageOK){updateStatus();return;}try{const stamp=new Date().toISOString();const raw=JSON.stringify({...state,savedAt:stamp});localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error();state.savedAt=stamp;}catch(e){storageOK=false;}updateStatus();}
+let vault=null,storageResult=null,storageReady=false,storageBusy=false,storageFault='',persistStatus='확인 중',syncPending=false,channel=null;
+let editExpected=null,deleteExpected=null,budgetExpected=null;
+const viewKey=KEY+'-view-v2';
+function dateLabel(x){return x&&Number.isFinite(Date.parse(x))?new Date(x).toLocaleString('ko-KR'):'없음';}
+function view(){return {active:state.active,currency:state.currency};}
+function getView(){try{const v=JSON.parse(localStorage.getItem(viewKey)||'null');if(v&&Object.hasOwn(labels,v.active)&&ACTIVE_CURRENCIES.includes(v.currency))return v;}catch{}return null;}
+function saveView(){try{localStorage.setItem(viewKey,JSON.stringify(view()));}catch{}}
+function acceptResult(result,initial=false){
+ const selected=initial?(getView()||{active:result.bundle.current.state.active,currency:result.bundle.current.state.currency}):view();
+ storageResult=result;state={...result.bundle.current.state,...selected};storageOK=true;storageFault='';updateStatus();render();
+}
+function updateStatus(){
+ const b=storageResult?.bundle,mode=storageResult?.mode,mirror=storageResult?.mirrorOK===true;
+ const dual=storageOK&&mode==='indexeddb'&&mirror,local=storageOK&&mode==='local',warning=storageReady&&(!storageOK||!dual||!!b?.review);
+ $('status').textContent=!storageReady?'● 저장 확인 중':storageBusy?'● 저장 중…':dual?'● 이중 저장':storageOK?'● 단일 저장':'! 저장 확인 필요';
+ $('status').classList.toggle('warn',warning);
+ $('protectTag').textContent=!storageReady?'확인 중':storageBusy?'저장 중…':dual?'이중 저장 정상':storageOK?'보호 제한':'저장 확인 필요';
+ $('protectTag').classList.toggle('warn',warning);
+ $('protectCount').textContent=storageReady?state.entries.length+'건':'—';
+ $('protectSaved').textContent=state.savedAt?dateLabel(state.savedAt):'아직 기록 없음';
+ $('lastSaved').textContent=state.savedAt?'마지막 자동 저장: '+dateLabel(state.savedAt):'';
+ $('protectPrimary').textContent=mode==='indexeddb'&&storageOK?'저장 확인':local?'사용 불가 · 보조 저장 중':storageReady?'확인 필요':'확인 중';
+ $('protectMirror').textContent=mirror?'사본 저장 확인':storageReady?'사용 불가 또는 확인 필요':'확인 중';
+ $('protectPersist').textContent=persistStatus;
+ $('protectBackup').textContent=dateLabel(b?.backup?.at)+(b?.backup&&b.backup.token!==b.current.token?' · 이후 변경 있음':'');
+ $('protectPoints').textContent=b?b.history.length+'개':'—';
+ $('protectNote').textContent='변경 전 복구 지점은 저장 공간에 따라 최대 30개 보관해요. 내부 저장소가 모두 삭제될 수 있으니 별도 JSON 파일도 필요해요.';
+ $('storageNotice').hidden=!warning;
+ $('storageNotice').textContent=storageFault||b?.review||(local?'IndexedDB를 사용할 수 없어 보조 저장만 이용 중이에요. 여러 탭 사용을 피하고 원본 JSON을 백업해 주세요.':!mirror?'보조 저장을 확인하지 못했어요. 원본 JSON을 백업해 주세요.':'');
+ const hasData=state.entries.length>0||Object.values(state.budgets).some(v=>Object.keys(v).length>0);
+ const backupAt=b?.backup?.at,oldBackup=!backupAt||new Date(backupAt).toDateString()!==new Date().toDateString();
+ $('backupReminder').hidden=!(storageReady&&hasData&&oldBackup&&b?.backup?.token!==b?.current?.token);
+ $('backupReminderText').textContent=backupAt?'오늘 추가·변경한 기록을 원본 JSON으로 백업해 주세요.':'아직 원본 JSON 백업이 없어요.';
+ $('persistBtn').disabled=persistStatus==='승인됨'||persistStatus==='지원 안 됨';
+ $('reviewAck').hidden=!b?.review;$('reviewAck').disabled=storageBusy;
+}
+function setBusy(active){
+ storageBusy=active;
+ for(const id of ['submitBtn','budgetBtn','deleteConfirm','importBtn','recoveryBtn','personalTab','sharedTab','currency','exportBtn','backupReminderBtn'])$(id).disabled=active||!storageReady;
+ for(const selector of ['#editForm button[type=submit]','#budgetForm button[type=submit]'])document.querySelectorAll(selector).forEach(x=>x.disabled=active||!storageReady);
+ for(const id of ['entryForm','budgetForm','editForm','deleteDialog'])$(id).inert=active;
+ updateStatus();
+}
+function notifyChanged(){try{channel?.postMessage('changed');}catch{}}
+async function initStorage(){
+ setBusy(true);
+ try{
+  let ls=null,idb=null;try{ls=globalThis.localStorage;}catch{}try{idb=globalThis.indexedDB;}catch{}
+  if(!globalThis.TravelWalletStorage)throw Error('storage script unavailable');
+  vault=new TravelWalletStorage.WalletVault({key:KEY,validate:validState,empty:state,storage:ls,indexedDB:idb,locks:navigator.locks});
+  const result=await vault.init();storageReady=true;acceptResult(result,true);
+ }catch(e){
+  // Keep any readable snapshot available for explicit export; do not overwrite unknown or damaged data.
+  try{const saved=localStorage.getItem(KEY);if(saved)state=validState(JSON.parse(saved));}catch{}
+  storageReady=true;storageOK=false;storageFault='저장소를 안전하게 열 수 없어요. 원본 JSON을 확인하고 백업한 뒤 다시 열어 주세요.';render();
+ }finally{setBusy(false);}
+ try{if('BroadcastChannel' in globalThis){channel=new BroadcastChannel(KEY+'-v2-sync');channel.onmessage=()=>scheduleSync();}}catch{}
+}
+async function commit(op){
+ if(storageBusy||!storageReady||!vault)return {ok:false};
+ const before=storageResult?.bundle.current.token;setBusy(true);
+ try{
+  const result=await vault.run(op);acceptResult(result);
+  if(!result.ok){toast('다른 탭에서 기록이 변경됐어요. 최신 기록을 확인한 뒤 다시 시도해 주세요.');return result;}
+  if(result.bundle.current.token!==before)notifyChanged();
+  return result;
+ }catch(e){
+  storageOK=false;storageFault='저장을 완료하지 못했어요. 입력 내용은 유지했어요. 저장소를 확인하거나 현재 기록을 먼저 백업해 주세요.';toast('저장 실패 · 입력 내용을 그대로 유지했어요.');return {ok:false,error:true};
+ }finally{setBusy(false);if(syncPending){syncPending=false;scheduleSync();}}
+}
+let syncTimer=null;
+function scheduleSync(){
+ if(!storageReady||!vault)return;
+ if(storageBusy){syncPending=true;return;}
+ if(syncTimer!==null)return;
+ syncTimer=setTimeout(async()=>{
+  syncTimer=null;if(storageBusy){syncPending=true;return;}
+  try{const result=await vault.run(null);if(!storageBusy){const changed=storageResult?.bundle.current.token!==result.bundle.current.token;acceptResult(result);if(changed&&editing)toast('다른 탭에서 기록이 변경됐어요. 수정 내용을 확인해 주세요.');}}
+  catch{storageOK=false;storageFault='최신 저장 기록을 확인하지 못했어요. 현재 기록을 백업하고 새로고침해 주세요.';updateStatus();}
+ },120);
+}
+async function checkPersistence(request=false){
+ try{
+  if(!navigator.storage?.persisted){persistStatus='지원 안 됨';}
+  else{
+   let approved=await navigator.storage.persisted();
+   if(!approved&&request&&navigator.storage.persist)approved=await navigator.storage.persist();
+   persistStatus=approved?'승인됨':'미승인 · 백업 권장';
+  }
+ }catch{persistStatus='확인 불가 · 백업 권장';}
+ updateStatus();
+}
+$('persistBtn').onclick=()=>checkPersistence(true);
+$('reviewAck').onclick=async()=>{if(confirm('자동 복구 내역과 현재 기록을 확인하셨나요? 확인 표시만 지우며 기록은 변경하지 않아요.'))await commit({kind:'ack'});};
+$('backupReminderBtn').onclick=()=>{$('backupDetails').open=true;$('backupDetails').scrollIntoView({behavior:'smooth',block:'start'});};
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===KEY+'-protected-v2'||e.key===null)scheduleSync();});
+window.addEventListener('pageshow',scheduleSync);window.addEventListener('focus',scheduleSync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){scheduleSync();checkPersistence();updateStatus();}});
+
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600);}
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function money(n,c=state.currency){return new Intl.NumberFormat('ko-KR',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',maximumFractionDigits:Math.max(2,new Intl.NumberFormat('ko-KR',{style:'currency',currency:c}).resolvedOptions().maximumFractionDigits),minimumFractionDigits:0}).format(n);}
@@ -138,14 +249,25 @@ function closeRecordMenus(){document.querySelectorAll('.record-menu').forEach(m=
 document.addEventListener('click',e=>{if(!e.target.closest('.record-actions'))closeRecordMenus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRecordMenus();});
 function editCategories(selected){$('editCategory').replaceChildren(...($('editType').value==='expense'?EXP:INC).map(([v,i])=>option(v,i+' '+v)));if([...$('editCategory').options].some(o=>o.value===selected))$('editCategory').value=selected;}
-function edit(e){editing=e.id;$('editContext').textContent=labels[e.account]+' · '+e.currency;$('editType').value=e.type;editCategories(e.category);$('editAmount').value=e.amount;$('editDate').value=e.date;$('editMemo').value=e.memo;$('editError').hidden=true;$('recordDialog').showModal();}
-$('editType').onchange=()=>editCategories();$('editClose').onclick=$('editCancel').onclick=()=>$('recordDialog').close();$('recordDialog').addEventListener('close',()=>{editing=null;});
-$('editForm').onsubmit=e=>{e.preventDefault();const old=state.entries.find(x=>x.id===editing),amount=Number($('editAmount').value);if(!old||!precisionOK(amount)||amount<=0){$('editError').textContent=old?'금액은 0보다 크고 소수점 두 자리까지 입력해 주세요.':'수정할 기록이 없어요.';$('editError').hidden=false;return;}Object.assign(old,{type:$('editType').value,amount,category:$('editCategory').value,date:$('editDate').value,memo:$('editMemo').value.trim()});save();$('recordDialog').close();editing=null;render();toast(storageOK?'기록을 수정했어요.':'기록 수정 완료 · 백업이 필요해요.');};
+function edit(e){if(storageBusy||!storageReady)return;editExpected={...e};editing=e.id;$('editContext').textContent=labels[e.account]+' · '+e.currency;$('editType').value=e.type;editCategories(e.category);$('editAmount').value=e.amount;$('editDate').value=e.date;$('editMemo').value=e.memo;$('editError').hidden=true;$('recordDialog').showModal();}
+$('editType').onchange=()=>editCategories();$('editClose').onclick=$('editCancel').onclick=()=>$('recordDialog').close();$('recordDialog').addEventListener('close',()=>{editing=null;editExpected=null;});
+$('editForm').onsubmit=async e=>{
+ e.preventDefault();if(storageBusy||!editExpected)return;const amount=Number($('editAmount').value);
+ if(!precisionOK(amount)||amount<=0){$('editError').textContent='금액은 0보다 크고 소수점 두 자리까지 입력해 주세요.';$('editError').hidden=false;return;}
+ const result=await commit({kind:'edit',reason:'기록 수정 전',expected:editExpected,changes:{type:$('editType').value,amount,category:$('editCategory').value,date:$('editDate').value,memo:$('editMemo').value.trim()},view:view()});
+ if(!result.ok){$('editError').textContent=result.conflict?'다른 탭에서 이 기록이 바뀌었어요. 현재 입력은 유지돼요. 창을 닫고 최신 기록을 다시 확인해 주세요.':'저장 실패 · 입력 내용은 유지했어요.';$('editError').hidden=false;return;}
+ $('recordDialog').close();editing=null;render();toast(storageResult.mirrorOK?'기록을 수정했어요.':'기록 수정 완료 · 백업 필요');
+};
 let deleteId=null;
-function openDelete(e){deleteId=e.id;$('deletePreview').textContent=e.date+' · '+e.category+' · '+money(e.amount,e.currency)+(e.memo?' · '+e.memo:'');$('deleteDialog').showModal();}
-$('deleteCancel').onclick=()=>$('deleteDialog').close();$('deleteDialog').addEventListener('close',()=>deleteId=null);
-$('deleteConfirm').onclick=()=>{if(!deleteId)return;state.entries=state.entries.filter(e=>e.id!==deleteId);save();$('deleteDialog').close();deleteId=null;render();toast(storageOK?'기록을 삭제했어요.':'기록 삭제 완료 · 백업이 필요해요.');};
-function changeContext(a,c){if(editing&&!confirm('수정 중인 내용이 취소돼요. 이동할까요?')){$('currency').value=state.currency;return;}state.active=a;state.currency=c;clearForm();$('filterType').value='all';$('filterCat').value='all';save();render();}
+function openDelete(e){if(storageBusy||!storageReady)return;deleteExpected={...e};deleteId=e.id;$('deletePreview').textContent=e.date+' · '+e.category+' · '+money(e.amount,e.currency)+(e.memo?' · '+e.memo:'');$('deleteDialog').showModal();}
+$('deleteCancel').onclick=()=>$('deleteDialog').close();$('deleteDialog').addEventListener('close',()=>{deleteId=null;deleteExpected=null;});
+$('deleteConfirm').onclick=async()=>{
+ if(!deleteId||!deleteExpected||storageBusy)return;
+ const result=await commit({kind:'delete',reason:'기록 삭제 전',expected:deleteExpected,view:view()});
+ if(!result.ok){if(result.conflict)$('deleteDialog').close();return;}
+ $('deleteDialog').close();deleteId=null;render();toast('기록을 삭제했어요. 변경 전 복구 지점을 확인할 수 있어요.');
+};
+function changeContext(a,c){if(storageBusy||!storageReady){$('currency').value=state.currency;return;}if(editing&&!confirm('수정 중인 내용이 취소돼요. 이동할까요?')){$('currency').value=state.currency;return;}state.active=a;state.currency=c;clearForm();$('filterType').value='all';$('filterCat').value='all';saveView();render();}
 function precisionOK(n){return Number.isFinite(n)&&n<=1e14&&Math.abs(n*100-Math.round(n*100))<0.02;}
 function download(content,mime,name){const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 function csvCell(s){let x=String(s??'');if(/^[\s]*[=+\-@]/.test(x))x="'"+x;return '"'+x.replaceAll('"','""')+'"';}
@@ -204,10 +326,23 @@ async function searchWeather(){const q=$('weatherQuery').value.trim();if(!q){$('
 function locateWeather(){if(!navigator.geolocation){$('weatherStatus').textContent='위치 확인을 지원하지 않는 환경이에요. 도시를 검색해 주세요.';return;}$('weatherStatus').textContent='현재 위치 확인 중…';$('weatherGPS').disabled=true;navigator.geolocation.getCurrentPosition(p=>{$('weatherGPS').disabled=false;chooseWeather({name:'현재 위치 (선택 시점)',lat:p.coords.latitude,lon:p.coords.longitude});},()=>{$('weatherGPS').disabled=false;$('weatherStatus').textContent='위치 확인 실패 또는 권한 거부 · 도시 검색을 이용해 주세요.';},{enableHighAccuracy:false,timeout:12000,maximumAge:300000});}
 function clearWeather(){weatherEpoch++;weatherBusy=false;weatherPlace=null;weatherData=null;$('weatherRefresh').disabled=false;$('weatherChoices').hidden=true;$('weatherQuery').value='';try{localStorage.removeItem(WEATHER_KEY);}catch{}renderWeather();}
 
-checkStorage();for(const c of ACTIVE_CURRENCIES)$('currency').append(option(c,c+' · '+CURRENCIES[c]));for(const [v,i] of [...EXP,...INC])if(![...$('filterCat').options].some(o=>o.value===v))$('filterCat').append(option(v,i+' '+v));$('date').value=today();categories();render();
+for(const c of ACTIVE_CURRENCIES)$('currency').append(option(c,c+' · '+CURRENCIES[c]));for(const [v,i] of [...EXP,...INC])if(![...$('filterCat').options].some(o=>o.value===v))$('filterCat').append(option(v,i+' '+v));$('date').value=today();categories();render();
 $('personalTab').onclick=()=>{if(state.active!=='personal')changeContext('personal',state.currency);};$('sharedTab').onclick=()=>{if(state.active!=='shared')changeContext('shared',state.currency);};$('currency').onchange=e=>changeContext(state.active,e.target.value);$('expenseType').onclick=()=>setType('expense');$('incomeType').onclick=()=>setType('income');$('filterType').onchange=renderRecords;$('filterCat').onchange=renderRecords;
-$('entryForm').onsubmit=e=>{e.preventDefault();const amount=Number($('amount').value);if(!precisionOK(amount)||amount<=0){toast('금액은 0보다 크고 소수점 두 자리까지 입력해 주세요.');return;}const item={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),account:state.active,currency:state.currency,type:activeType,amount,category:$('category').value,date:$('date').value,memo:$('memo').value.trim(),createdAt:Date.now()};state.entries.push(item);save();render();clearForm();toast(storageOK?'기록을 저장했어요.':'기록 추가 완료 · 백업이 필요해요.');};
-$('budgetBtn').onclick=()=>{$('budgetDesc').textContent=labels[state.active]+' · '+state.currency+'의 시작 금액을 입력하세요. 추가 입금은 별도로 기록할 수 있어요.';$('budgetInput').value=state.budgets[state.active][state.currency]||'';$('budgetModal').hidden=false;$('budgetInput').focus();};$('closeBudget').onclick=()=>{$('budgetModal').hidden=true;};$('budgetModal').onclick=e=>{if(e.target===$('budgetModal'))$('budgetModal').hidden=true;};document.addEventListener('keydown',e=>{if(e.key==='Escape')$('budgetModal').hidden=true;});$('budgetForm').onsubmit=e=>{e.preventDefault();const n=Number($('budgetInput').value);if(n<0||!precisionOK(n)){toast('올바른 예산 금액을 입력해 주세요.');return;}state.budgets[state.active][state.currency]=n;save();render();$('budgetModal').hidden=true;toast(storageOK?'예산을 저장했어요.':'예산 변경 완료 · 백업이 필요해요.');};
+$('entryForm').onsubmit=async e=>{
+ e.preventDefault();if(storageBusy||!storageReady)return;
+ const amount=Number($('amount').value);if(!precisionOK(amount)||amount<=0){toast('금액은 0보다 크고 소수점 두 자리까지 입력해 주세요.');return;}
+ const item={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),account:state.active,currency:state.currency,type:activeType,amount,category:$('category').value,date:$('date').value,memo:$('memo').value.trim(),createdAt:Date.now()};
+ const result=await commit({kind:'add',reason:'기록 추가 전',item,view:view()});
+ if(!result.ok)return;
+ clearForm();render();toast(storageResult.mode==='indexeddb'&&storageResult.mirrorOK?'기록을 이중 저장했어요.':'기록 저장 완료 · JSON 백업 권장');
+};
+$('budgetBtn').onclick=()=>{if(storageBusy||!storageReady)return;budgetExpected={account:state.active,currency:state.currency,value:Object.hasOwn(state.budgets[state.active],state.currency)?state.budgets[state.active][state.currency]:null};$('budgetDesc').textContent=labels[state.active]+' · '+state.currency+'의 시작 금액을 입력하세요. 추가 입금은 별도로 기록할 수 있어요.';$('budgetInput').value=budgetExpected.value??'';$('budgetModal').hidden=false;$('budgetInput').focus();};
+$('closeBudget').onclick=()=>{$('budgetModal').hidden=true;};$('budgetModal').onclick=e=>{if(e.target===$('budgetModal')&&!storageBusy)$('budgetModal').hidden=true;};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!storageBusy)$('budgetModal').hidden=true;});
+$('budgetForm').onsubmit=async e=>{e.preventDefault();if(storageBusy||!budgetExpected)return;const n=Number($('budgetInput').value);if(n<0||!precisionOK(n)){toast('올바른 예산 금액을 입력해 주세요.');return;}
+ const result=await commit({kind:'budget',reason:'예산 변경 전',account:budgetExpected.account,currency:budgetExpected.currency,expected:budgetExpected.value,amount:n,view:view()});
+ if(!result.ok){if(result.conflict)alert('다른 탭에서 예산이 변경됐어요. 취소 후 최신 예산을 다시 확인해 주세요. 입력한 금액은 유지돼요.');return;}
+ render();$('budgetModal').hidden=true;toast('예산을 저장했어요.');
+};
 
 const BASE_REPORT_PROMPT=$('promptText').value;
 function refreshReportPrompt(){
@@ -237,10 +372,55 @@ $('analysisJsonBtn').onclick=()=>{
  $('promptFeedback').textContent=(includeMemo?'메모를 포함한':'메모를 제외한')+' 분석용 JSON 다운로드를 시작했어요. 원본 기록은 그대로예요.';
 };
 
-$('exportBtn').onclick=()=>download(JSON.stringify(state,null,2),'application/json','travel-wallet-backup-'+today()+'.json');$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>20*1024*1024)throw Error();const next=validState(JSON.parse(await f.text()));if(!confirm(`백업의 기록 ${next.entries.length}건과 예산을 불러올까요? 현재 기록과 예산은 모두 교체됩니다. 필요한 경우 먼저 현재 데이터를 백업해 주세요.`))return;state=next;storageOK=true;save();clearForm(false);$('filterType').value='all';$('filterCat').value='all';render();toast(storageOK?'백업을 복원했어요.':'복원 완료 · 자동 저장은 사용할 수 없어요.');}catch(err){alert('복원용 원본 JSON 백업 파일을 선택해 주세요. AI 분석용 JSON은 복원할 수 없어요. 현재 데이터는 변경하지 않았어요.');}};
+function backupName(prefix='travel-wallet-backup'){const d=new Date(),pad=n=>String(n).padStart(2,'0');return prefix+'-'+today()+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.json';}
+$('exportBtn').onclick=()=>{
+ if(!storageReady||storageBusy)return;
+ try{
+ const token=storageResult?.bundle.current.token;
+ download(JSON.stringify(state,null,2),'application/json',backupName());
+ toast('JSON 저장을 요청했어요. 파일 앱에서 실제 파일을 확인해 주세요.');
+ if(token&&vault){vault.run({kind:'backup',at:new Date().toISOString(),token}).then(result=>{if(!storageBusy)acceptResult(result);notifyChanged();}).catch(()=>{});}
+ }catch{toast('백업 파일을 저장하지 못했어요. 다시 시도해 주세요.');}
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f||storageBusy)return;
+ let next;try{if(f.size>20*1024*1024)throw Error();next=validState(JSON.parse(await f.text()));}catch{alert('복원용 원본 JSON 백업 파일을 선택해 주세요. AI 분석용 JSON은 복원할 수 없어요. 현재 데이터는 변경하지 않았어요.');return;}
+ const expectedToken=storageResult?.bundle.current.token;
+ if(!confirm(`백업의 기록 ${next.entries.length}건과 예산을 불러올까요? 현재 기록과 예산은 모두 교체됩니다. 필요한 경우 먼저 현재 데이터를 백업해 주세요.`))return;
+ const result=await commit({kind:'replace',reason:'JSON 백업 복원 전',expectedToken,state:next,allowCorrupt:!storageResult&&!storageOK});
+ if(!result.ok)return;
+ state.active=next.active;state.currency=next.currency;saveView();clearForm(false);$('filterType').value='all';$('filterCat').value='all';render();toast('백업을 복원했어요.');
+};
+function renderRecovery(){
+ const root=$('recoveryList');root.replaceChildren();
+ const points=storageResult?.bundle.history||[];
+ if(!points.length){root.append(el('p','sub','아직 복구 지점이 없어요. 기록을 추가하거나 수정하면 변경 전 상태가 저장돼요.'));return;}
+ for(const point of points){
+  const card=el('div','recovery-point');card.append(el('strong','',point.reason),el('p','',dateLabel(point.state.savedAt||point.at)+' · 전체 기록 '+point.state.entries.length+'건'));
+  const buttons=el('div','split');const saveBtn=el('button','secondary','JSON 저장'),restore=el('button','primary','이 상태로 복원');saveBtn.type=restore.type='button';
+  saveBtn.onclick=()=>download(JSON.stringify(point.state,null,2),'application/json',backupName('travel-wallet-recovery'));
+  restore.onclick=async()=>{
+   if(storageBusy)return;const expectedToken=storageResult?.bundle.current.token;
+   if(!confirm('이 복구 지점의 기록 '+point.state.entries.length+'건으로 가계부 전체를 복원할까요? 현재 기록과 예산이 모두 교체되며, 변경 전 기록은 새 복구 지점으로 남겨요.'))return;
+   restore.disabled=true;
+   const result=await commit({kind:'replace',reason:'자동 복구 복원 전',expectedToken,state:point.state});
+   restore.disabled=false;
+   if(result.ok){$('recoveryDialog').close();clearForm(false);render();toast('복구 지점을 복원했어요.');}
+   else if(result.conflict)renderRecovery();
+  };buttons.append(saveBtn,restore);card.append(buttons);root.append(card);
+ }
+}
+$('recoveryBtn').onclick=async()=>{
+ if(storageBusy||!storageReady)return;
+ try{if(vault){const result=await vault.run(null);acceptResult(result);}}catch{}
+ renderRecovery();$('recoveryDialog').showModal();
+};
+$('recoveryClose').onclick=()=>$('recoveryDialog').close();
+
 $('csvBtn').onclick=()=>{const rows=[['구분','통화','날짜','종류','항목','금액','메모']];for(const [a,bs] of Object.entries(state.budgets))for(const [c,n] of Object.entries(bs))rows.push([labels[a],c,'','초기 예산','초기 예산',n,'']);for(const e of [...state.entries].sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt))rows.push([labels[e.account],e.currency,e.date,e.type==='expense'?'지출':'입금',e.category,e.amount,e.memo]);download('\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8','travel-wallet-'+today()+'.csv');};
 
 $('amount').addEventListener('input',renderFxEntry);$('fxRefresh').onclick=refreshFx;$('weatherSearch').onclick=searchWeather;$('weatherQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchWeather();}});$('weatherChoices').onchange=()=>{const i=$('weatherChoices').value;if(i!==''&&weatherResults[Number(i)])chooseWeather(weatherResults[Number(i)]);};$('weatherGPS').onclick=locateWeather;$('weatherRefresh').onclick=()=>weatherPlace?refreshWeather():($('weatherStatus').textContent='먼저 도시를 검색하거나 내 위치를 선택해 주세요.');$('weatherClear').onclick=clearWeather;
 window.addEventListener('online',()=>{refreshFx();if(weatherPlace)refreshWeather();});window.addEventListener('offline',()=>{if(!fxBusy)showFxStatus(false);if(!weatherBusy)renderWeather('오프라인 · 저장된 날씨만 표시');});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine){if(!fxData||Date.now()-fxData.fetchedAt>300000)refreshFx();if(weatherPlace&&(!weatherData||Date.now()-weatherData.fetchedAt>900000))refreshWeather();}});setInterval(()=>{if(!document.hidden&&navigator.onLine)refreshFx();},300000);setInterval(()=>{if(!document.hidden&&navigator.onLine&&weatherPlace)refreshWeather();},900000);
-renderWeather();refreshFx();if(weatherPlace)refreshWeather();if(navigator.storage?.persisted)navigator.storage.persisted().then(v=>{if(!v&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}).catch(()=>{});if('serviceWorker' in navigator&&location.protocol==='https:'||'serviceWorker' in navigator&&location.hostname==='localhost')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderWeather();refreshFx();if(weatherPlace)refreshWeather();void initStorage();void checkPersistence(true);if('serviceWorker' in navigator&&location.protocol==='https:'||'serviceWorker' in navigator&&location.hostname==='localhost')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
